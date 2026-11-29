@@ -13,7 +13,7 @@
 <div class="actions"><button class="primary" id="generate">E’lon tayyorlash</button><button id="clear">Tozalash</button></div><p id="status" class="status" aria-live="polite"></p></section>
 <section class="card"><h2>Natija</h2><div id="preview" class="preview muted">Ma’lumotlarni kiriting va e’lon tayyorlang.</div><div id="tags"></div>
 <div class="actions"><button id="copy">Nusxa olish</button><button id="download">TXT yuklash</button></div>
-<p class="hint">Bu versiya kiritilgan ma’lumotlardan foydalanadigan lokal e’lon generatori. Tashqi AI, rasm tahlili va marketplace akkauntlari ulanmagan. Kiritilmagan xususiyatlar yoki kafolatlar o‘ylab topilmaydi.</p></section></div></main>
+<p class="hint">AI e’lon Cloudflare Worker orqali yaratiladi; ulanish yoki model xatosida lokal generator faqat siz kiritgan faktlardan foydalanadi. Rasm tahlili va marketplace akkauntlariga bevosita joylash hali mavjud emas. Kiritilmagan xususiyatlar yoki kafolatlar o‘ylab topilmaydi.</p></section></div></main>
 <script>
 const $=id=>document.getElementById(id);let result='',tagList=[];
 function clean(s){return String(s||'').trim()}
