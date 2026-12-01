@@ -11,6 +11,8 @@ O‘zbek tilida marketplace va ijtimoiy tarmoqlar uchun mahsulot e’lonini tayy
 - Hashtaglar, tayyor matn preview'i, nusxalash va TXT fayl sifatida yuklab olish.
 - Formani tozalash va mobil ekranga mos ko‘rinish.
 
+- AI so‘rovi 10 soniyada javob bermasa, ilova lokal generatorga qaytadi.
+
 ## Ishga tushirish
 
 Statik web-app: `index.html` faylini brauzerda oching yoki GitHub Pages orqali joylashtiring.
