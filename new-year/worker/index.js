@@ -3,6 +3,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, X-Telegram-Bot-Api-Secret-Token"
 };
+const SITE_URL = "https://bekiuz-new-year-world.pages.dev/";
+const WEBHOOK_URL = "https://bekiuz-new-year-bot.bekiuz67.workers.dev/telegram/webhook";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -23,34 +25,31 @@ async function telegram(env, method, payload) {
   return data;
 }
 
+function mainKeyboard() {
+  return {
+    inline_keyboard: [[{ text: "🎄 Archamni bezatish", url: SITE_URL }], [{ text: "❄️ BEKIUZ New Year World", url: SITE_URL }]]
+  };
+}
+
 function welcome(name = "") {
   return [
     `Assalomu alaykum${name ? ", " + name : ""}! 🎄`,
     "",
-    "BEKIUZ New Year Hub botiga xush kelibsiz.",
-    "Buyurtma berish uchun xizmat nomi, kerakli dizayn/video tavsifi va bog‘lanish usulingizni bitta xabarda yuboring.",
+    "BEKIUZ New Year World’ga xush kelibsiz!",
+    "Bu yerda anime uslubidagi shaxsiy archangizni bezatishingiz, bayram xonangizni sozlashingiz va dizayningizni do‘stlaringiz bilan ulashishingiz mumkin.",
     "",
-    "Masalan:",
-    "Xizmat: Instagram post dizayni",
-    "Biznes: Namuna do‘koni",
-    "Izoh: Yangi yil chegirmasi uchun post kerak.",
-    "",
-    "/help — yordam va xizmatlar"
+    "Pastdagi tugmani bosing va bayram dunyosiga kiring. ✨"
   ].join("\n");
 }
 
 const helpText = [
-  "🎁 BEKIUZ New Year Hub xizmatlari",
+  "🎄 BEKIUZ New Year World",
   "",
-  "• Elektron tabriknoma — 20 000 so‘mdan",
-  "• Animatsiyali tabrik — 40 000 so‘mdan",
-  "• Biznes reklama paketi — 70 000 so‘mdan",
-  "• Instagram post — 50 000 so‘mdan",
-  "• Story dizayni — 30 000 so‘mdan",
-  "• Qisqa promo video — 120 000 so‘mdan",
+  "• /start — bosh sahifa va sayt havolasi",
+  "• /site — archani bezatish sayti",
+  "• /help — yordam",
   "",
-  "Buyurtma uchun xizmat nomi va talablaringizni bitta xabarda yuboring.",
-  "Narx va muddat operator bilan tasdiqlanadi."
+  "Saytda archangizni bezating, bayram xonangizni sozlang va do‘stlaringizga ulashing."
 ].join("\n");
 
 export default {
@@ -59,7 +58,17 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ service: "BEKIUZ New Year Hub Bot", status: "ok", configured: Boolean(env.TELEGRAM_BOT_TOKEN), adminConfigured: Boolean(env.ADMIN_CHAT_ID) });
+      return json({ service: "BEKIUZ New Year World Bot", status: "ok", configured: Boolean(env.TELEGRAM_BOT_TOKEN), adminConfigured: Boolean(env.ADMIN_CHAT_ID) });
+    }
+
+    // This fixed setup route registers this Worker's own webhook; it never reveals the bot token.
+    if (request.method === "GET" && url.pathname === "/setup-webhook") {
+      try {
+        const result = await telegram(env, "setWebhook", { url: WEBHOOK_URL, allowed_updates: ["message"] });
+        return json({ ok: true, webhook: "registered", telegram: result.description || "Webhook was set" });
+      } catch (error) {
+        return json({ ok: false, error: error.message }, 502);
+      }
     }
 
     if (request.method !== "POST" || url.pathname !== "/telegram/webhook") {
@@ -84,12 +93,29 @@ export default {
 
     try {
       if (text === "/start" || text.startsWith("/start ")) {
-        await telegram(env, "sendMessage", { chat_id: chatId, text: welcome(firstName) });
+        await telegram(env, "sendMessage", {
+          chat_id: chatId,
+          text: welcome(firstName),
+          reply_markup: mainKeyboard()
+        });
+        return json({ ok: true });
+      }
+
+      if (text === "/site") {
+        await telegram(env, "sendMessage", {
+          chat_id: chatId,
+          text: "🎄 Shaxsiy archangizni shu yerdan bezating:",
+          reply_markup: mainKeyboard()
+        });
         return json({ ok: true });
       }
 
       if (text === "/help") {
-        await telegram(env, "sendMessage", { chat_id: chatId, text: helpText });
+        await telegram(env, "sendMessage", {
+          chat_id: chatId,
+          text: helpText,
+          reply_markup: mainKeyboard()
+        });
         return json({ ok: true });
       }
 
@@ -98,32 +124,12 @@ export default {
         return json({ ok: true });
       }
 
-      if (text.length < 10 || text.length > 3000) {
-        await telegram(env, "sendMessage", { chat_id: chatId, text: "Iltimos, buyurtma tafsilotlarini 10–3000 belgi oralig‘ida yuboring." });
-        return json({ ok: true });
-      }
-
-      if (!env.ADMIN_CHAT_ID) {
-        await telegram(env, "sendMessage", { chat_id: chatId, text: "Xabaringiz qabul qilindi. Operator manzili hali sozlanmagan; hozircha sayt orqali operator bilan bog‘lanish tartibi tayyorlanmoqda." });
-        return json({ ok: true, forwarded: false });
-      }
-
-      const username = message.from?.username ? "@" + message.from.username : "username ko‘rsatilmagan";
-      const customerName = [message.from?.first_name, message.from?.last_name].filter(Boolean).join(" ") || "Noma’lum";
-      const adminText = [
-        "🆕 YANGI BUYURTMA — BEKIUZ NEW YEAR HUB",
-        "",
-        "Mijoz: " + customerName,
-        "Telegram: " + username,
-        "Chat ID: " + chatId,
-        "",
-        "Buyurtma:",
-        text
-      ].join("\n");
-
-      await telegram(env, "sendMessage", { chat_id: env.ADMIN_CHAT_ID, text: adminText });
-      await telegram(env, "sendMessage", { chat_id: chatId, text: "✅ Buyurtma so‘rovingiz operatorga yuborildi. Narx va muddat tasdiqlanishini kuting." });
-      return json({ ok: true, forwarded: true });
+      await telegram(env, "sendMessage", {
+        chat_id: chatId,
+        text: "Archangizni bezatish uchun saytga o‘ting. 🎄",
+        reply_markup: mainKeyboard()
+      });
+      return json({ ok: true });
     } catch (error) {
       return json({ error: "Telegram processing failed", detail: error.message }, 502);
     }
