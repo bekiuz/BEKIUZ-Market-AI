@@ -73,7 +73,7 @@ export default {
       try { state = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
       const encoded = JSON.stringify(state);
       if (encoded.length > 12000) return json({ error: "Tree data is too large" }, 413);
-      await env.NEW_YEAR_DB.prepare("INSERT INTO shared_trees (room_id, state_json, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(room_id) DO UPDATE SET state_json = excluded.state_json, updated_at = CURRENT_TIMESTAMP").bind(room, encoded).run();
+      await env.NEW_YEAR_DB.prepare("INSERT INTO shared_trees (room_id, state_json, updated_at) VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(room_id) DO UPDATE SET state_json = excluded.state_json, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(room, encoded).run();
       return json({ ok: true, room });
     }
 
