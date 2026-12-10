@@ -57,6 +57,26 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+    if (url.pathname === "/api/tree" && request.method === "GET") {
+      if (!env.NEW_YEAR_DB) return json({ error: "Database is not configured" }, 503);
+      const room = url.searchParams.get("room") || "";
+      if (!/^[a-zA-Z0-9_-]{8,80}$/.test(room)) return json({ error: "Invalid room id" }, 400);
+      const row = await env.NEW_YEAR_DB.prepare("SELECT state_json, updated_at FROM shared_trees WHERE room_id = ?").bind(room).first();
+      return json({ room, state: row ? JSON.parse(row.state_json) : null, updatedAt: row?.updated_at || null });
+    }
+
+    if (url.pathname === "/api/tree" && request.method === "POST") {
+      if (!env.NEW_YEAR_DB) return json({ error: "Database is not configured" }, 503);
+      const room = url.searchParams.get("room") || "";
+      if (!/^[a-zA-Z0-9_-]{8,80}$/.test(room)) return json({ error: "Invalid room id" }, 400);
+      let state;
+      try { state = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+      const encoded = JSON.stringify(state);
+      if (encoded.length > 12000) return json({ error: "Tree data is too large" }, 413);
+      await env.NEW_YEAR_DB.prepare("INSERT INTO shared_trees (room_id, state_json, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(room_id) DO UPDATE SET state_json = excluded.state_json, updated_at = CURRENT_TIMESTAMP").bind(room, encoded).run();
+      return json({ ok: true, room });
+    }
+
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ service: "BEKIUZ New Year World Bot", status: "ok", configured: Boolean(env.TELEGRAM_BOT_TOKEN), adminConfigured: Boolean(env.ADMIN_CHAT_ID) });
     }
