@@ -1,46 +1,49 @@
-# BEKIUZ New Year Hub
+# BEKIUZ New Year World
 
-Zero-budget MVP for New Year greeting generation, creative services, and order intake.
+Zero-budget, anime-inspired New Year mini-world for creating a personal virtual tree, decorating a festive room, and sharing a tree snapshot with friends.
 
 ## Website
 
 Open `index.html` locally or publish the `new-year/` folder with GitHub Pages / Cloudflare Pages.
 
-- `index.html` — responsive landing page, template greeting generator, service catalogue, order request form.
-- Greeting generation currently uses local templates; no external AI API is called.
-- The order form opens Telegram share UI until a dedicated bot username is configured in the page's `TELEGRAM_BOT_USERNAME` constant.
+### Current MVP features
+
+- Anime winter-night visual direction with responsive mobile layout.
+- Personal tree studio: editable tree name, four tree colors, ornaments, save and reset.
+- Festive room studio: editable room name, four interior themes, local save.
+- Friends corner: create a shareable URL containing a snapshot of the current tree and room.
+- Telegram entry point: `@nyb26_bot`.
+- No account, payment, or external AI API required.
+
+### Storage and sharing limits
+
+- Tree and room saves use the browser's localStorage on the current device.
+- Friend sharing encodes a design snapshot in the URL. It is not real-time collaboration, a shared account, or a cloud-synced gallery.
+- The site does not currently store visitor profiles or designs on a server.
 
 ## Telegram bot backend
 
 Source: `worker/index.js`
 
-Planned Cloudflare Worker name: `bekiuz-new-year-bot`
+Cloudflare Worker: `bekiuz-new-year-bot`
 
 Routes:
 - `GET /health`
 - `POST /telegram/webhook`
 
-Required settings:
-- Secret `TELEGRAM_BOT_TOKEN`
-- Variable `ADMIN_CHAT_ID`
-- Optional secret `TELEGRAM_WEBHOOK_SECRET`
+The current Worker source is retained for the Telegram bot integration. The interactive tree and room MVP work independently of the webhook.
 
-See [worker setup guide](worker/README.md).
+## Next development steps
 
-## Current status
+- [x] Replace the old service catalogue landing page with the New Year World experience.
+- [x] Add anime-inspired personal tree customization.
+- [x] Add festive room theme customization.
+- [x] Add local save and shareable tree snapshot.
+- [ ] Test on mobile and desktop browsers.
+- [ ] Connect Telegram bot commands to open the website and explain the experience.
+- [ ] Add a real friends gallery only after choosing and approving a storage design.
+- [ ] Verify webhook registration and bot end-to-end behavior.
 
-- [x] Website MVP committed.
-- [x] Template greeting generator (Uzbek, Russian, English).
-- [x] Service catalogue and indicative prices.
-- [x] Telegram share fallback with honest status message.
-- [x] Telegram webhook Worker source committed.
-- [ ] Create dedicated bot via BotFather.
-- [ ] Configure Worker secrets and variables.
-- [ ] Deploy Worker and set Telegram webhook.
-- [ ] Connect the bot username to the website.
-- [ ] End-to-end order test.
-- [ ] Add persistent order storage only after explicit approval.
+## Privacy and deployment
 
-## Privacy and payments
-
-The current version does not collect card details or process payments. Do not send customer details to an operator without the customer's explicit Telegram message. Publish a clear privacy notice before collecting or forwarding personal data.
+No card details or payment processing are used. Local saves stay in the visitor's browser. Shared URLs contain the selected design settings, so users should only share them with people they intend to show their design to. Do not deploy or change production secrets without explicit approval.
